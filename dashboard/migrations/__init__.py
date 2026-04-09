@@ -1,0 +1,3 @@
+"""
+Migration initialization for dashboard
+"""

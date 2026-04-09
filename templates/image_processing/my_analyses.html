@@ -1,0 +1,108 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}My Analyses - SkinCare Analyzer{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="btn-group" role="group">
+            <a href="{% url 'my_analyses' %}" class="btn btn-primary {% if not status_filter %}active{% endif %}">
+                <i class="fas fa-list"></i> All Analyses
+            </a>
+            <a href="?status=processed" class="btn btn-success {% if status_filter == 'processed' %}active{% endif %}">
+                <i class="fas fa-check-circle"></i> Completed
+            </a>
+            <a href="?status=pending" class="btn btn-warning {% if status_filter == 'pending' %}active{% endif %}">
+                <i class="fas fa-hourglass-half"></i> Pending
+            </a>
+        </div>
+    </div>
+</div>
+
+{% if user_images %}
+    <div class="row g-4">
+        {% for image in user_images %}
+            <div class="col-md-6 col-lg-4">
+                <div class="card shadow-lg border-0 h-100 analysis-card">
+                    <!-- Image Preview -->
+                    <div class="card-img-top position-relative" style="height: 250px; overflow: hidden;">
+                        <img src="{{ image.image.url }}" alt="Analysis" class="w-100 h-100" style="object-fit: cover;">
+                        {% if image.processed %}
+                            <span class="badge bg-success position-absolute top-0 end-0 m-2">
+                                <i class="fas fa-check-circle"></i> Analyzed
+                            </span>
+                        {% else %}
+                            <span class="badge bg-warning position-absolute top-0 end-0 m-2">
+                                <i class="fas fa-hourglass-half"></i> Pending
+                            </span>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Card Body -->
+                    <div class="card-body p-4">
+                        <h6 class="card-title text-truncate">
+                            <i class="fas fa-calendar"></i> {{ image.uploaded_at|date:"M d, Y" }}
+                        </h6>
+                        <p class="text-muted small mb-3">
+                            Uploaded {{ image.uploaded_at|timesince }} ago
+                        </p>
+                        
+                        {% if image.processed and image.analysis_result %}
+                            <div class="mb-3">
+                                <small class="text-muted">Confidence:</small>
+                                <div class="progress" style="height: 6px;">
+                                    <div class="progress-bar" style="width: {{ image.analysis_result.confidence_score }}%"></div>
+                                </div>
+                                <small class="text-primary fw-bold">{{ image.analysis_result.confidence_score|floatformat:1 }}%</small>
+                            </div>
+                            
+                            {% if image.analysis_result.detected_issues.all %}
+                                <div class="mb-3">
+                                    <small class="text-muted d-block mb-2">Issues Found:</small>
+                                    {% for issue in image.analysis_result.detected_issues.all %}
+                                        <span class="badge bg-danger small me-1 mb-1">{{ issue.get_name_display }}</span>
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                <div class="alert alert-success py-2 px-3 mb-3">
+                                    <small><i class="fas fa-check"></i> No issues detected</small>
+                                </div>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Card Footer -->
+                    <div class="card-footer bg-white border-top-0 p-4">
+                        <a href="{% url 'analyze_image' image.id %}" class="btn btn-sm btn-primary w-100 mb-2">
+                            <i class="fas fa-eye"></i> View Details
+                        </a>
+                        <a href="{% url 'delete_analysis' image.id %}" class="btn btn-sm btn-outline-danger w-100">
+                            <i class="fas fa-trash"></i> Delete
+                        </a>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="alert alert-info text-center py-5">
+        <h5><i class="fas fa-inbox"></i> No analyses found</h5>
+        <p class="mb-0 mt-2">Start by uploading a facial image for analysis.</p>
+        <a href="{% url 'upload_image' %}" class="btn btn-primary btn-lg mt-3">
+            <i class="fas fa-cloud-upload-alt"></i> Upload Image
+        </a>
+    </div>
+{% endif %}
+
+<style>
+    .analysis-card {
+        transition: all 0.3s ease;
+    }
+    
+    .analysis-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15) !important;
+    }
+</style>
+{% endblock %}

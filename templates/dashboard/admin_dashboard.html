@@ -1,0 +1,186 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Admin Dashboard - SkinCare Analyzer{% endblock %}
+
+{% block content %}
+<!-- System Statistics -->
+<div class="row g-4 mb-5">
+    <div class="col-md-6 col-lg-3">
+        <div class="stat-card card shadow-lg border-0 text-center bg-primary text-white">
+            <div class="card-body p-4">
+                <div class="stat-icon mb-3">
+                    <i class="fas fa-users fa-2x"></i>
+                </div>
+                <h6 class="mb-2">Total Users</h6>
+                <h2 class="fw-bold">{{ total_users }}</h2>
+                <small>{{ new_users_this_month }} new this month</small>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 col-lg-3">
+        <div class="stat-card card shadow-lg border-0 text-center bg-success text-white">
+            <div class="card-body p-4">
+                <div class="stat-icon mb-3">
+                    <i class="fas fa-check-circle fa-2x"></i>
+                </div>
+                <h6 class="mb-2">Processed Images</h6>
+                <h2 class="fw-bold">{{ processed_images }}</h2>
+                <small>{{ total_images }} total</small>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 col-lg-3">
+        <div class="stat-card card shadow-lg border-0 text-center bg-warning text-dark">
+            <div class="card-body p-4">
+                <div class="stat-icon mb-3">
+                    <i class="fas fa-hourglass-half fa-2x"></i>
+                </div>
+                <h6 class="mb-2">Pending Images</h6>
+                <h2 class="fw-bold">{{ pending_images }}</h2>
+                <small>Awaiting processing</small>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 col-lg-3">
+        <div class="stat-card card shadow-lg border-0 text-center bg-info text-white">
+            <div class="card-body p-4">
+                <div class="stat-icon mb-3">
+                    <i class="fas fa-chart-line fa-2x"></i>
+                </div>
+                <h6 class="mb-2">Total Analyses</h6>
+                <h2 class="fw-bold">{{ total_analyses }}</h2>
+                <small>All time</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Recent Uploads -->
+    <div class="col-lg-6">
+        <div class="card shadow-lg border-0">
+            <div class="card-header bg-primary text-white py-4">
+                <h5 class="mb-0"><i class="fas fa-cloud-upload-alt"></i> Recent Uploads</h5>
+            </div>
+            <div class="card-body p-4">
+                {% if recent_uploads %}
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover">
+                            <thead>
+                                <tr>
+                                    <th>User</th>
+                                    <th>Time</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for upload in recent_uploads %}
+                                    <tr>
+                                        <td>{{ upload.user.username }}</td>
+                                        <td>{{ upload.uploaded_at|timesince }} ago</td>
+                                        <td>
+                                            {% if upload.processed %}
+                                                <span class="badge bg-success">Done</span>
+                                            {% else %}
+                                                <span class="badge bg-warning">Pending</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-muted text-center py-4">No recent uploads</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Recent Analyses -->
+    <div class="col-lg-6">
+        <div class="card shadow-lg border-0">
+            <div class="card-header bg-success text-white py-4">
+                <h5 class="mb-0"><i class="fas fa-stethoscope"></i> Recent Analyses</h5>
+            </div>
+            <div class="card-body p-4">
+                {% if recent_analyses %}
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover">
+                            <thead>
+                                <tr>
+                                    <th>User</th>
+                                    <th>Confidence</th>
+                                    <th>Time</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for analysis in recent_analyses %}
+                                    <tr>
+                                        <td>{{ analysis.uploaded_image.user.username }}</td>
+                                        <td>
+                                            <div style="width: 60px;">
+                                                <div class="progress" style="height: 10px;">
+                                                    <div class="progress-bar" style="width: {{ analysis.confidence_score }}%"></div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>{{ analysis.created_at|timesince }} ago</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-muted text-center py-4">No recent analyses</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Admin Actions -->
+<div class="row g-4 mt-4">
+    <div class="col-12">
+        <div class="card shadow-lg border-0">
+            <div class="card-header bg-secondary text-white py-4">
+                <h5 class="mb-0"><i class="fas fa-tools"></i> Admin Tools</h5>
+            </div>
+            <div class="card-body p-4">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <a href="/admin/" class="btn btn-primary btn-lg w-100">
+                            <i class="fas fa-cogs"></i> Django Admin
+                        </a>
+                    </div>
+                    <div class="col-md-4">
+                        <a href="/admin/accounts/userprofile/" class="btn btn-info btn-lg w-100">
+                            <i class="fas fa-users"></i> Manage Users
+                        </a>
+                    </div>
+                    <div class="col-md-4">
+                        <a href="/admin/image_processing/skincarecommendation/" class="btn btn-warning btn-lg w-100">
+                            <i class="fas fa-pills"></i> Recommendations
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .stat-card {
+        transition: all 0.3s ease;
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2) !important;
+    }
+</style>
+{% endblock %}

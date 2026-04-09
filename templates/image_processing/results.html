@@ -1,0 +1,143 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Analysis Results - SkinCare Analyzer{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Image and Confidence Section -->
+    <div class="col-lg-5 mb-4">
+        <div class="card shadow-lg border-0 mb-4">
+            <div class="card-header bg-primary text-white py-4">
+                <h5 class="mb-0"><i class="fas fa-image"></i> Analyzed Image</h5>
+            </div>
+            <div class="card-body p-0">
+                <img src="{{ uploaded_image.image.url }}" alt="Analyzed Image" class="img-fluid w-100 rounded">
+            </div>
+        </div>
+
+        <!-- Confidence Score -->
+        <div class="card shadow-lg border-0">
+            <div class="card-header bg-info text-white py-4">
+                <h5 class="mb-0"><i class="fas fa-chart-pie"></i> Analysis Confidence</h5>
+            </div>
+            <div class="card-body p-4 text-center">
+                <div class="confidence-score mb-3">
+                    <div class="display-4 fw-bold text-primary">{{ skin_result.confidence_score|floatformat:1 }}%</div>
+                    <p class="text-muted">Overall confidence in detection</p>
+                </div>
+                <div class="progress" style="height: 10px;">
+                    <div class="progress-bar bg-success" style="width: {{ skin_result.confidence_score }}%"></div>
+                </div>
+                <small class="text-muted mt-2 d-block">
+                    Analysis completed on {{ skin_result.created_at|date:"M d, Y H:i" }}
+                </small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Results Section -->
+    <div class="col-lg-7">
+        <!-- Detected Issues -->
+        <div class="card shadow-lg border-0 mb-4">
+            <div class="card-header bg-success text-white py-4">
+                <h5 class="mb-0"><i class="fas fa-stethoscope"></i> Detected Skin Issues</h5>
+            </div>
+            <div class="card-body p-4">
+                {% if detected_issues %}
+                    <div class="row g-3">
+                        {% for issue in detected_issues %}
+                            <div class="col-md-6">
+                                <div class="issue-card p-3 border rounded bg-light">
+                                    <div class="d-flex align-items-center mb-2">
+                                        <i class="fas fa-warning text-warning fa-lg me-2"></i>
+                                        <h6 class="mb-0">{{ issue.get_name_display }}</h6>
+                                    </div>
+                                    <p class="text-muted small mb-0">{{ issue.description|truncatewords:20 }}</p>
+                                    <small class="badge bg-warning mt-2">{{ issue.get_severity_display }}</small>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="alert alert-success mb-0">
+                        <i class="fas fa-check-circle"></i> No major skin issues detected! Keep up with your skincare routine.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Skincare Recommendations -->
+        {% if recommendations %}
+            <div class="card shadow-lg border-0">
+                <div class="card-header bg-warning text-dark py-4">
+                    <h5 class="mb-0"><i class="fas fa-pills"></i> Recommended Solutions</h5>
+                </div>
+                <div class="card-body p-4">
+                    {% for rec in recommendations %}
+                        <div class="recommendation-card p-3 mb-3 border rounded">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <div>
+                                    <h6 class="mb-1">{{ rec.product_name }}</h6>
+                                    <small class="text-muted">{{ rec.product_type }}</small>
+                                </div>
+                                {% if rec.price_range %}
+                                    <span class="badge bg-info">{{ rec.price_range }}</span>
+                                {% endif %}
+                            </div>
+                            <p class="text-muted small mb-2">{{ rec.description }}</p>
+                            <div class="mb-2">
+                                <strong class="small">For:</strong>
+                                <span class="badge bg-primary">{{ rec.skin_issue.get_name_display }}</span>
+                            </div>
+                            <div>
+                                <strong class="small d-block mb-1">Key Ingredients:</strong>
+                                <p class="text-muted small mb-2">{{ rec.ingredients }}</p>
+                            </div>
+                            <details class="mb-0">
+                                <summary class="small text-primary cursor-pointer">View Usage Instructions</summary>
+                                <p class="text-muted small mt-2 mb-0">{{ rec.usage_instructions }}</p>
+                            </details>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Action Buttons -->
+<div class="row mt-4">
+    <div class="col-lg-12">
+        <a href="{% url 'upload_image' %}" class="btn btn-primary btn-lg">
+            <i class="fas fa-cloud-upload-alt"></i> Analyze Another Image
+        </a>
+        <a href="{% url 'my_analyses' %}" class="btn btn-secondary btn-lg">
+            <i class="fas fa-history"></i> View All Analyses
+        </a>
+        <a href="{% url 'delete_analysis' uploaded_image.id %}" class="btn btn-outline-danger btn-lg">
+            <i class="fas fa-trash"></i> Delete
+        </a>
+    </div>
+</div>
+
+<style>
+    .recommendation-card {
+        background: linear-gradient(135deg, #fff5e1 0%, #ffe8b3 100%);
+        transition: all 0.3s ease;
+    }
+    
+    .recommendation-card:hover {
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+    
+    .issue-card {
+        transition: all 0.3s ease;
+    }
+    
+    .issue-card:hover {
+        background-color: #fff !important;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+</style>
+{% endblock %}
